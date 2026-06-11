@@ -317,8 +317,10 @@ export default function LeadDetailPage() {
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {auditEvidence.filter((e: any) => e.type.startsWith("SCREENSHOT_")).map((evidence: any) => {
                           const isMobile = evidence.type.includes("MOBILE");
-                          // Compute static absolute URL for files hosted by backend express
-                          const imageUrl = `http://localhost:3001${evidence.filePath}`;
+                          // Compute static absolute URL dynamically from configured backend API URL
+                          const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api";
+                          const backendUrl = apiBase.replace(/\/api$/, "");
+                          const imageUrl = `${backendUrl}${evidence.filePath}`;
                           return (
                             <div key={evidence.id} className="border rounded-xl p-3 bg-slate-50 flex flex-col items-center">
                               <p className="text-xs font-semibold text-slate-600 mb-2">{evidence.title}</p>
