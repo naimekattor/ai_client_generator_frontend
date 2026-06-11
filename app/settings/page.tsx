@@ -13,6 +13,7 @@ export default function SettingsPage() {
     aiProvider: "OPENAI",
     aiModel: "gpt-4-turbo",
     apiKey: "",
+    googleSheetsApiKey: "",
     emailProvider: "SMTP",
     smtpHost: "",
     smtpPort: 587,
@@ -39,6 +40,7 @@ export default function SettingsPage() {
         aiProvider: settings.aiProvider || "OPENAI",
         aiModel: settings.aiModel || "gpt-4-turbo",
         apiKey: settings.apiKey || "",
+        googleSheetsApiKey: settings.googleSheetsApiKey || "",
         emailProvider: settings.emailProvider || "SMTP",
         smtpHost: settings.smtpHost || "",
         smtpPort: settings.smtpPort || 587,
@@ -178,6 +180,29 @@ export default function SettingsPage() {
             </div>
             <p className="mt-2 text-xs text-slate-500">
               * Leave API Key blank to run in sandbox simulation mode using pre-built templates.
+            </p>
+          </div>
+
+          {/* Google Settings */}
+          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:shadow-md">
+            <h2 className="text-lg font-semibold text-slate-900 mb-4 border-b pb-2">Google Cloud Gateway</h2>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                  Google API Key (PageSpeed / Sheets)
+                </label>
+                <input
+                  type="password"
+                  name="googleSheetsApiKey"
+                  value={formData.googleSheetsApiKey}
+                  onChange={handleChange}
+                  placeholder="AIzaSy..."
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                />
+              </div>
+            </div>
+            <p className="mt-2 text-xs text-slate-500">
+              * Configure a Google API key to authenticate Google PageSpeed Insights (Lighthouse) queries, preventing HTTP 429 rate limit exceptions.
             </p>
           </div>
 
