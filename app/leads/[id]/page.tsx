@@ -204,7 +204,7 @@ export default function LeadDetailPage() {
               <div className="flex justify-between items-center border-b pb-4 mb-6">
                 <div>
                   <h2 className="text-lg font-bold text-slate-900">Website Health Audit</h2>
-                  <p className="text-xs text-slate-500 mt-0.5">Automated SEO, Security, Performance parameters evaluation.</p>
+                  <p className="text-xs text-slate-500 mt-0.5">Automated SEO, Security, Performance (Desktop) parameters evaluation.</p>
                 </div>
                 <div>
                   {!activeAudit ? (
@@ -249,13 +249,127 @@ export default function LeadDetailPage() {
                 </div>
               )}
 
+              {activeAudit && activeAudit.status === "COMPLETED" && activeAudit.errorMessage && (() => {
+                const errMsg = activeAudit.errorMessage || "";
+                // Detect error type from stored Google error message
+                const isKeyRestricted =
+                  errMsg.includes("API_KEY_SERVICE_BLOCKED") ||
+                  errMsg.includes("are blocked") ||
+                  errMsg.includes("API_KEY_HTTP_REFERRER_BLOCKED") ||
+                  errMsg.includes("IP_ADDRESS_BLOCKED") ||
+                  errMsg.includes("keyInvalid");
+                const isServiceDisabled =
+                  !isKeyRestricted && (
+                    errMsg.includes("SERVICE_DISABLED") ||
+                    errMsg.includes("accessNotConfigured") ||
+                    errMsg.includes("has not been used") ||
+                    errMsg.includes("is disabled")
+                  );
+                const activationMatch = errMsg.match(/https:\/\/console\.developers\.google\.com\/apis\/api\/pagespeedonline\.googleapis\.com\/overview\?project=[\w]+/);
+                const activationUrl = activationMatch ? activationMatch[0] : "https://console.developers.google.com/apis/library/pagespeedonline.googleapis.com";
+                // Extract project number for credentials deep-link
+                const projectMatch = errMsg.match(/projects\/(\d+)/);
+                const credentialsUrl = projectMatch
+                  ? `https://console.cloud.google.com/apis/credentials?project=${projectMatch[1]}`
+                  : "https://console.cloud.google.com/apis/credentials";
+
+                return (
+                  <div className="border rounded-xl shadow-sm mb-6 overflow-hidden">
+                    <div className="bg-amber-500 px-4 py-3 flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="text-white text-base">⚠️</span>
+                        <span className="font-bold text-white text-sm">
+                          {isKeyRestricted
+                            ? "🔒 API Key Has Restrictions — Using Fallback Scores"
+                            : isServiceDisabled
+                            ? "PageSpeed Insights API Not Enabled"
+                            : "PageSpeed API Error — Using Fallback Scores"}
+                        </span>
+                      </div>
+                      <span className="text-amber-100 text-xs bg-amber-600 px-2 py-0.5 rounded-full">Heuristics Active</span>
+                    </div>
+                    <div className="bg-amber-50 border-t border-amber-200 p-4 space-y-3">
+
+                      {/* KEY RESTRICTION: API key has API restrictions that block PageSpeed */}
+                      {isKeyRestricted && (
+                        <div className="bg-white border border-amber-200 rounded-lg p-3 space-y-2">
+                          <p className="font-semibold text-amber-900 text-xs uppercase tracking-wide">🔧 Fix Required — Remove API Key Restriction</p>
+                          <p className="text-xs text-slate-600">
+                            Your API key has <strong>API restrictions</strong> that prevent it from calling PageSpeed Insights.
+                            The PageSpeed API is enabled in your Google Cloud project, but your key is not allowed to use it.
+                          </p>
+                          <ol className="list-decimal list-inside space-y-1.5 text-sm text-slate-700">
+                            <li>
+                              Click{" "}
+                              <a
+                                href={credentialsUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 font-semibold text-blue-600 underline hover:text-blue-800"
+                              >
+                                Open API Key in Google Cloud Credentials ↗
+                              </a>
+                              {" "}and click your API key to edit it.
+                            </li>
+                            <li>
+                              Scroll to <strong>&quot;API restrictions&quot;</strong> section.
+                            </li>
+                            <li>
+                              Select <strong>&quot;Don&apos;t restrict key&quot;</strong>{" "}
+                              <em>(easiest)</em>{" "}
+                              — OR — choose &quot;Restrict key&quot; and tick{" "}
+                              <strong>PageSpeed Insights API</strong> in the list.
+                            </li>
+                            <li>
+                              Click <strong>Save</strong>, wait ~1 minute, then click{" "}
+                              <strong>Re‑audit Website</strong> above.
+                            </li>
+                          </ol>
+                        </div>
+                      )}
+
+                      {/* SERVICE DISABLED: API not enabled in the project */}
+                      {isServiceDisabled && (
+                        <div className="bg-white border border-amber-200 rounded-lg p-3 space-y-2">
+                          <p className="font-semibold text-amber-900 text-xs uppercase tracking-wide">🔧 Fix Required — Enable the API</p>
+                          <ol className="list-decimal list-inside space-y-1.5 text-sm text-slate-700">
+                            <li>
+                              Click{" "}
+                              <a
+                                href={activationUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 font-semibold text-blue-600 underline hover:text-blue-800"
+                              >
+                                Enable PageSpeed Insights API ↗
+                              </a>{" "}
+                              in Google Cloud Console and press <strong>Enable</strong>.
+                            </li>
+                            <li>
+                              Come back and click <strong>Re‑audit Website</strong> above.
+                            </li>
+                          </ol>
+                        </div>
+                      )}
+
+                      <details className="text-xs">
+                        <summary className="cursor-pointer text-amber-700 font-medium hover:text-amber-900">View raw API error ▾</summary>
+                        <pre className="mt-2 font-mono bg-white p-2.5 rounded border border-amber-100 whitespace-pre-wrap text-slate-600 text-[10px] leading-relaxed">
+                          {errMsg}
+                        </pre>
+                      </details>
+                    </div>
+                  </div>
+                );
+              })()}
+
               {auditResults && (
                 <div className="space-y-8">
                   {/* Score Gauge row */}
                   <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 bg-slate-50 rounded-xl p-4">
                     <ScoreCard label="Overall" score={auditResults.overallScore} color="text-indigo-600 border-indigo-200" />
                     <ScoreCard label="SEO" score={auditResults.seoScore} color="text-emerald-600 border-emerald-200" />
-                    <ScoreCard label="Performance" score={auditResults.performanceScore} color="text-blue-600 border-blue-200" />
+                    <ScoreCard label="Performance (Desktop)" score={auditResults.performanceScore} color="text-blue-600 border-blue-200" />
                     <ScoreCard label="Accessibility" score={auditResults.accessibilityScore} color="text-amber-500 border-amber-200" />
                     <ScoreCard label="Security" score={auditResults.securityScore} color="text-rose-600 border-rose-200" />
                   </div>

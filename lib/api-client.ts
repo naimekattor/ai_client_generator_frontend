@@ -63,6 +63,7 @@ export const jobsApi = {
 export const settingsApi = {
   get: () => apiClient.get("/settings"),
   update: (data: any) => apiClient.put("/settings", data),
+  testGoogleKey: () => apiClient.post("/settings/test-google-key"),
 };
 
 export default apiClient;
