@@ -32,6 +32,7 @@ export const leadsApi = {
 export const auditsApi = {
   getAll: () => apiClient.get("/audits"),
   getById: (id: string) => apiClient.get(`/audits/${id}`),
+  regenerate: (id: string) => apiClient.post(`/audits/${id}/regenerate`),
 };
 
 // ============================================================
@@ -39,8 +40,20 @@ export const auditsApi = {
 // ============================================================
 
 export const emailsApi = {
-  getAll: () => apiClient.get("/emails"),
-  generate: (data: any) => apiClient.post("/emails", data),
+  getAll: (leadId?: string) => apiClient.get("/emails", { params: { leadId } }),
+  generate: (data: any) => apiClient.post("/emails/generate", data),
+  send: (id: string) => apiClient.post(`/emails/${id}/send`),
+  simulateReply: (data: { leadId: string; classification: string; fromEmail?: string; subject?: string; body?: string }) =>
+    apiClient.post("/emails/reply-simulate", data),
+};
+
+// ============================================================
+// JOBS / WORKER ENDPOINTS
+// ============================================================
+
+export const jobsApi = {
+  getStatus: () => apiClient.get("/jobs/status"),
+  runQueue: () => apiClient.post("/jobs/run"),
 };
 
 // ============================================================

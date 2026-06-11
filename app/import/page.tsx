@@ -21,10 +21,19 @@ export default function ImportPage() {
       });
       return response.data;
     },
-    onSuccess: (data) => {
-      setImportSuccess(true);
-      setImportData([]);
-      setImportError("");
+    onSuccess: (data: any) => {
+      if (data.failed > 0 && data.imported === 0) {
+        setImportError(`Import failed: ${data.errors.map((e: any) => `Row ${e.row}: ${e.error}`).join(", ")}`);
+        setImportSuccess(false);
+      } else if (data.failed > 0 && data.imported > 0) {
+        setImportSuccess(true);
+        setImportError(`Imported ${data.imported} leads, but ${data.failed} failed. Errors: ${data.errors.map((e: any) => `Row ${e.row}: ${e.error}`).join(", ")}`);
+        setImportData([]);
+      } else {
+        setImportSuccess(true);
+        setImportData([]);
+        setImportError("");
+      }
     },
     onError: (error: any) => {
       setImportError(error.message || "Import failed");
@@ -38,21 +47,32 @@ export default function ImportPage() {
     const reader = new FileReader();
     reader.onload = (event) => {
       try {
-        const csv = event.target?.result as string;
-        const lines = csv.split("\n").filter((line) => line.trim());
-        const headers = lines[0].split(",").map((h) => h.trim().toLowerCase());
+        const csv = (event.target?.result as string).replace(/^\uFEFF/, "");
+        const lines = csv.split(/\r?\n/).filter((line) => line.trim());
+        const headers = lines[0].split(",").map((h) => h.replace(/['"\s_-]/g, "").trim().toLowerCase());
 
         const leads = lines.slice(1).map((line) => {
           const values = line.split(",").map((v) => v.trim());
           const lead: any = {};
           headers.forEach((header, index) => {
-            if (header === "company name") lead.companyName = values[index];
-            else if (header === "website") lead.website = values[index];
-            else if (header === "email") lead.email = values[index];
-            else if (header === "phone") lead.phone = values[index];
-            else if (header === "industry") lead.industry = values[index];
-            else if (header === "country") lead.country = values[index];
-            else if (header === "notes") lead.notes = values[index];
+            const h = header;
+            const val = values[index]?.replace(/^["']|["']$/g, "").trim();
+            
+            if (h === "companyname" || h === "company" || h === "name" || h === "firm" || h === "organization" || h === "org") {
+              lead.companyName = val;
+            } else if (h === "website" || h === "domain" || h === "url" || h === "site" || h === "link") {
+              lead.website = val;
+            } else if (h === "email" || h === "emailaddress" || h === "mail" || h === "contactemail") {
+              lead.email = val;
+            } else if (h === "phone" || h === "phonenumber" || h === "telephone" || h === "tel" || h === "phone_number") {
+              lead.phone = val;
+            } else if (h === "industry" || h === "sector" || h === "category" || h === "niche") {
+              lead.industry = val;
+            } else if (h === "country" || h === "location" || h === "nation" || h === "state") {
+              lead.country = val;
+            } else if (h === "notes" || h === "note" || h === "description" || h === "comment" || h === "comments") {
+              lead.notes = val;
+            }
           });
           return lead;
         });
