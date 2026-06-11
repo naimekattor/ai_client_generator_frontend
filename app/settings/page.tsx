@@ -148,7 +148,8 @@ export default function SettingsPage() {
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none bg-white"
                 >
                   <option value="OPENAI">OpenAI</option>
-                  <option value="GEMINI">Google Gemini</option>
+                  <option value="GEMINI">Google AI Studio (Gemini)</option>
+                  <option value="GROK">xAI Grok</option>
                 </select>
               </div>
               <div>
@@ -160,7 +161,7 @@ export default function SettingsPage() {
                   name="aiModel"
                   value={formData.aiModel}
                   onChange={handleChange}
-                  placeholder={formData.aiProvider === "GEMINI" ? "gemini-2.5-flash" : "gpt-4-turbo"}
+                  placeholder={formData.aiProvider === "GEMINI" ? "gemini-2.5-flash" : formData.aiProvider === "GROK" ? "grok-2-latest" : "gpt-4-turbo"}
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
                 />
               </div>
